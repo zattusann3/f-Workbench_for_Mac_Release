@@ -1,0 +1,277 @@
+f-Workbench 初期設計書（Draft v0.1）
+
+注意: これはプロジェクト開始時の構想を残す歴史的Draftであり、現在仕様の正本ではない。
+現在できることは README.md、現在の構造は Architecture.md、採用済み判断は DECISIONS.md を参照する。
+
+プロジェクト構成（予定）
+
+f-Workbench/
+├── DevelopmentCharter.txt      # 開発憲章
+├── README.md
+├── package.json
+├── apps/
+│   └── desktop/                # Tauriアプリ
+├── packages/
+│   ├── core/                   # Command・Pipeline・Thread管理
+│   ├── command/                # Command Parser
+│   ├── pipeline/               # 前処理パイプライン
+│   ├── provider/               # OpenAI / LMStudio / xAI等
+│   ├── storage/                # SQLiteアクセス
+│   ├── context/                # Context収集
+│   ├── prompt/                 # Prompt生成
+│   ├── cache/                  # キャッシュ
+│   └── types/                  # 共通型
+├── config/
+│   └── config.json
+├── prompts/
+│   ├── system/
+│   ├── templates/
+│   └── examples/
+├── docs/
+│   └── Architecture.md
+└── cache/
+
+⸻
+
+想定UI
+
+┌──────────────────────────────────────────┐
+│ Thread │ Prompt                          │
+│        │                                 │
+│        │                                 │
+├────────┼─────────────────────────────────┤
+│Context │ Response                        │
+└──────────────────────────────────────────┘
+Command Palette
+> _
+
+ダークモード固定。
+
+Monaco Editorを利用予定。
+
+⸻
+
+Command Palette
+
+GUIだけでなくCommand入力も可能。
+
+例
+
+> provider openai
+> model luna
+> thread new
+> thread rename
+> thread delete
+> context
+> system
+> preset roleplay
+
+GUI操作も内部では同一Commandを実行する。
+
+⸻
+
+Thread
+
+Thread単位で履歴を保持。
+
+Messageは以下を保持。
+
+* Prompt
+* Response
+* Provider
+* Model
+* Context
+* Token
+* Cost
+* Timestamp
+
+Message単位で削除可能。
+
+Thread単位でも削除可能。
+
+⸻
+
+Context
+
+ContextはMarkdownを基本とする。
+
+例
+
+☑ Character.md
+☑ World.md
+☑ Chapter03.md
+□ Timeline.md
+
+送信前に確認可能。
+
+⸻
+
+Prompt
+
+通常入力。
+
+ローマ字入力。
+
+ASCIIのみなら
+
+Local LLMによる日本語変換を選択可能。
+
+変換後Promptを確認して送信。
+
+⸻
+
+Provider
+
+初期対応
+
+* OpenAI
+
+将来対応
+
+* LM Studio
+* xAI
+* Ollama
+
+起動時に利用可能モデル取得。
+
+モデル一覧をキャッシュ。
+
+⸻
+
+Processing Pipeline
+
+送信時の基本パイプライン。
+
+Command
+↓
+Context収集
+↓
+必要ならローマ字変換
+↓
+Prompt組立
+↓
+Provider送信
+↓
+Response保存
+
+将来的に追加予定。
+
+* Context圧縮
+* RAG
+* Prompt最適化
+* キャッシュ
+
+⸻
+
+各工程の実行方式
+
+すべて以下を選択可能。
+
+* NONE（AIを使わない）
+* LOCAL（ローカルLLM）
+* REMOTE（外部AI）
+
+対象候補
+
+* ローマ字変換
+* Context選択
+* Context圧縮
+* Prompt最適化
+
+基本方針は
+
+NONE
+
+↓
+
+LOCAL
+
+↓
+
+REMOTE
+
+の順で優先する。
+
+⸻
+
+保存形式
+
+Thread
+
+SQLite
+
+設定
+
+config.json
+
+世界観
+
+Markdown
+
+キャッシュ
+
+未定（JSON予定）
+
+⸻
+
+MVP（最初の完成目標）
+
+OpenAI GPT-5.6 Lunaへ
+
+Character.md
+
+TalkingStyle.md
+
+User Prompt
+
+を送り
+
+ロールプレイ返答を得る。
+
+Threadへ保存できること。
+
+⸻
+
+将来実装
+
+・RAG
+
+・Provider追加
+
+・Plugin機構
+
+・Web API
+
+・音声入力
+
+・画像入力
+
+・Promptテンプレート
+
+・Context自動選択
+
+・Context圧縮
+
+・Prompt最適化
+
+・Token節約最適化
+
+・Cost統計
+
+・使用履歴分析
+
+・Command補完
+
+・Command検索
+
+・複数Provider同時実行
+
+・Provider比較
+
+・Thread Export
+
+・Markdown Export
+
+・Project管理
+
+・複数Project切替
